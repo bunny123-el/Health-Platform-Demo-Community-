@@ -1,0 +1,148 @@
+import { PageHeader } from './PageHeader';
+import { PageId } from '../App';
+import { User, Calendar, FileText, Activity, TrendingUp } from 'lucide-react';
+import { PatientRecord } from './PatientRecord';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+interface PatientProfileProps {
+  onNavigate: (page: PageId) => void;
+}
+
+export function PatientProfile({ onNavigate }: PatientProfileProps) {
+  const bmiHistory = [
+    { month: 'Jan', bmi: 13.8 },
+    { month: 'Mar', bmi: 14.2 },
+    { month: 'May', bmi: 14.5 },
+    { month: 'Jul', bmi: 14.6 },
+    { month: 'Sep', bmi: 14.7 },
+    { month: 'Nov', bmi: 14.7 }
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <PageHeader
+        title="Patient / Student Profile"
+        subtitle="Comprehensive health record"
+        onBack={() => onNavigate('doctor_appointments')}
+      />
+      
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Left Column - Summary */}
+          <div className="lg:col-span-1 space-y-6">
+            <PatientRecord />
+
+            {/* Medical Summary */}
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <h3 className="text-gray-900 mb-4 flex items-center">
+                <Activity className="w-5 h-5 mr-2 text-red-500" />
+                Medical Summary
+              </h3>
+              <div className="space-y-3">
+                <div>
+                  <p className="text-gray-600 text-sm">Chronic Conditions</p>
+                  <p className="text-gray-900">None</p>
+                </div>
+                <div>
+                  <p className="text-gray-600 text-sm">Allergies</p>
+                  <p className="text-gray-900">None reported</p>
+                </div>
+                <div>
+                  <p className="text-gray-600 text-sm">Current Medications</p>
+                  <p className="text-gray-900">None</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column - Detailed Info */}
+          <div className="lg:col-span-2 space-y-6">
+            {/* Growth Chart */}
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <h3 className="text-gray-900 mb-4 flex items-center">
+                <TrendingUp className="w-5 h-5 mr-2 text-blue-600" />
+                Growth Chart - BMI Trend
+              </h3>
+              <ResponsiveContainer width="100%" height={250}>
+                <LineChart data={bmiHistory}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="month" />
+                  <YAxis />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="bmi" stroke="#3B82F6" strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Recent Appointments */}
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <h3 className="text-gray-900 mb-4 flex items-center">
+                <Calendar className="w-5 h-5 mr-2 text-green-600" />
+                Appointments History
+              </h3>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div>
+                    <p className="text-gray-900">School Screening</p>
+                    <p className="text-gray-600 text-sm">Dr. Kumar - 2025-10-20</p>
+                  </div>
+                  <span className="bg-yellow-100 text-yellow-700 px-2 py-1 rounded-full text-xs">
+                    Pending Review
+                  </span>
+                </div>
+                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div>
+                    <p className="text-gray-900">Annual Health Check</p>
+                    <p className="text-gray-600 text-sm">Dr. Sharma - 2025-05-15</p>
+                  </div>
+                  <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">
+                    Completed
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Screening History */}
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <h3 className="text-gray-900 mb-4 flex items-center">
+                <FileText className="w-5 h-5 mr-2 text-purple-600" />
+                Screening History
+              </h3>
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-gray-50 border-b">
+                    <tr>
+                      <th className="px-4 py-2 text-left text-gray-700 text-sm">Date</th>
+                      <th className="px-4 py-2 text-left text-gray-700 text-sm">Type</th>
+                      <th className="px-4 py-2 text-left text-gray-700 text-sm">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    <tr>
+                      <td className="px-4 py-3 text-gray-600 text-sm">2025-10-20</td>
+                      <td className="px-4 py-3 text-gray-700 text-sm">Vision & Dental</td>
+                      <td className="px-4 py-3">
+                        <span className="bg-red-100 text-red-700 px-2 py-1 rounded-full text-xs">
+                          Action Required
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="px-4 py-3 text-gray-600 text-sm">2025-05-15</td>
+                      <td className="px-4 py-3 text-gray-700 text-sm">Complete Health</td>
+                      <td className="px-4 py-3">
+                        <span className="bg-green-100 text-green-700 px-2 py-1 rounded-full text-xs">
+                          Normal
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

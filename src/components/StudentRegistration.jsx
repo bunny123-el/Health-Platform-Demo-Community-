@@ -162,8 +162,8 @@ export function StudentRegistration({ onNavigate }) {
                 <div>
   <Label className="text-gray-700 font-medium">Gender</Label>
 
-  <div className="mt-2 flex rounded-lg border border-gray-300 overflow-hidden shadow-sm">
-    {['male', 'female', 'other'].map((g) => (
+  <div className="mt-2 flex rounded-lg border border-gray-400 bg-gray-50 shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-blue-300">
+    {['male', 'female', 'other'].map((g, index) => (
       <button
         key={g}
         type="button"
@@ -172,14 +172,17 @@ export function StudentRegistration({ onNavigate }) {
           ${
             newStudent.gender === g
               ? 'bg-blue-600 text-white'
-              : 'bg-white text-gray-700 hover:bg-gray-100'
-          }`}
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+          }
+          ${index !== 0 ? 'border-l border-gray-300' : ''}
+        `}
       >
         {g}
       </button>
     ))}
   </div>
 </div>
+
 
                 {/* Class/Grade */}
                 <div>

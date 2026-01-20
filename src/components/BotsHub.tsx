@@ -1,6 +1,6 @@
 import { PageHeader } from './PageHeader';
 import { PageId } from '../App';
-import { Bot, Activity, Calculator, Building2, FileText, Heart, Calendar, Pill, AlertCircle, GraduationCap, FlaskConical, Syringe, Bell, MessageSquare, Brain } from 'lucide-react';
+import { Bot, Activity, Building2, FileText, Pill } from 'lucide-react';
 
 interface BotsHubProps {
   onNavigate: (page: PageId) => void;
@@ -17,16 +17,6 @@ export function BotsHub({ onNavigate }: BotsHubProps) {
       lightColor: 'bg-blue-50',
       textColor: 'text-blue-600',
       link: 'bot_symptom_demo' as PageId
-    },
-    {
-      id: 'bmi_nutrition',
-      title: 'BMI & Nutrition Bot',
-      desc: 'Calculate BMI & show sample meal plans',
-      icon: Calculator,
-      color: 'bg-green-500',
-      lightColor: 'bg-green-50',
-      textColor: 'text-green-600',
-      link: 'bot_bmi_demo' as PageId
     },
     {
       id: 'referral_finder',
@@ -57,106 +47,6 @@ export function BotsHub({ onNavigate }: BotsHubProps) {
       lightColor: 'bg-pink-50',
       textColor: 'text-pink-600',
       link: 'bots_hub' as PageId
-    },
-    {
-      id: 'emergency_triage',
-      title: 'Emergency Triage Bot',
-      desc: 'Identifies red flags and urgency',
-      icon: AlertCircle,
-      color: 'bg-red-500',
-      lightColor: 'bg-red-50',
-      textColor: 'text-red-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'appointment_booking',
-      title: 'Appointment Booking Bot',
-      desc: 'Conversational appointment scheduling',
-      icon: Calendar,
-      color: 'bg-indigo-500',
-      lightColor: 'bg-indigo-50',
-      textColor: 'text-indigo-600',
-      link: 'book_appointment' as PageId
-    },
-    {
-      id: 'parent_faq',
-      title: 'Parent FAQ Bot',
-      desc: 'Answers common parent questions',
-      icon: MessageSquare,
-      color: 'bg-cyan-500',
-      lightColor: 'bg-cyan-50',
-      textColor: 'text-cyan-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'provider_helper',
-      title: 'Provider Assistant Bot',
-      desc: 'Generates clinical summaries',
-      icon: Heart,
-      color: 'bg-rose-500',
-      lightColor: 'bg-rose-50',
-      textColor: 'text-rose-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'health_education',
-      title: 'Health Education Bot',
-      desc: 'Interactive health quizzes',
-      icon: GraduationCap,
-      color: 'bg-yellow-500',
-      lightColor: 'bg-yellow-50',
-      textColor: 'text-yellow-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'lab_interpreter',
-      title: 'Lab Results Interpreter',
-      desc: 'Explains lab values (demo)',
-      icon: FlaskConical,
-      color: 'bg-teal-500',
-      lightColor: 'bg-teal-50',
-      textColor: 'text-teal-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'immunization_reminder',
-      title: 'Immunization Reminder Bot',
-      desc: 'Tracks vaccination schedules',
-      icon: Syringe,
-      color: 'bg-lime-500',
-      lightColor: 'bg-lime-50',
-      textColor: 'text-lime-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'med_reminder',
-      title: 'Medication Reminder',
-      desc: 'UI-only reminder system',
-      icon: Bell,
-      color: 'bg-amber-500',
-      lightColor: 'bg-amber-50',
-      textColor: 'text-amber-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'feedback',
-      title: 'Feedback & Survey Bot',
-      desc: 'Collects patient feedback',
-      icon: MessageSquare,
-      color: 'bg-violet-500',
-      lightColor: 'bg-violet-50',
-      textColor: 'text-violet-600',
-      link: 'bots_hub' as PageId
-    },
-    {
-      id: 'mental_support',
-      title: 'Mental Health Support Bot',
-      desc: 'Basic emotional support (demo)',
-      icon: Brain,
-      color: 'bg-fuchsia-500',
-      lightColor: 'bg-fuchsia-50',
-      textColor: 'text-fuchsia-600',
-      link: 'bots_hub' as PageId
     }
   ];
 
@@ -164,7 +54,7 @@ export function BotsHub({ onNavigate }: BotsHubProps) {
     <div className="min-h-screen bg-gray-50">
       <PageHeader
         title="Bots Hub — Health AI Assistants"
-        subtitle="15 simulated AI bots for various health tasks (demo only)"
+        subtitle="4 simulated AI bots for various health tasks (demo only)"
         onBack={() => onNavigate('home')}
       />
       

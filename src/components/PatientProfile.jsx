@@ -1,9 +1,16 @@
 import { PageHeader } from './PageHeader';
-import { User, Calendar, FileText, Activity, TrendingUp } from 'lucide-react';
+import { User, Calendar, FileText, Activity, TrendingUp, Video, Phone } from 'lucide-react';
 import PatientRecord from './PatientRecord';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-export function PatientProfile({ onNavigate }) {
+export function PatientProfile({ onNavigate, formData }) {
+  // Get patient data from formData or use default
+  const patient = formData?.patient || formData?.appointment || {
+    name: formData?.patientName || 'Patient',
+    age: formData?.patientAge || 'N/A',
+    email: formData?.patientEmail || '',
+    _id: formData?.patientId || formData?._id
+  };
   const bmiHistory = [
     { month: 'Jan', bmi: 13.8 },
     { month: 'Mar', bmi: 14.2 },
@@ -26,6 +33,30 @@ export function PatientProfile({ onNavigate }) {
           {/* Left Column - Summary */}
           <div className="lg:col-span-1 space-y-6">
             <PatientRecord />
+            
+            {/* Call Doctor Button */}
+            <div className="bg-white rounded-lg shadow-sm border p-6">
+              <h3 className="text-gray-900 mb-4 flex items-center">
+                <Phone className="w-5 h-5 mr-2 text-green-600" />
+                Quick Actions
+              </h3>
+              <button
+                onClick={() => onNavigate('teleconsult_stub', {
+                  patient: patient,
+                  patientName: patient.name || patient.patientName,
+                  patientAge: patient.age || patient.patientAge,
+                  patientEmail: patient.email || patient.patientEmail,
+                  patientId: patient._id || patient.patientId,
+                  appointment: formData?.appointment,
+                  returnTo: 'patient_profile',
+                  formData: formData
+                })}
+                className="w-full bg-green-600 text-white px-4 py-3 rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center shadow-md"
+              >
+                <Video className="w-5 h-5 mr-2" />
+                Call Doctor (Teleconsult)
+              </button>
+            </div>
 
             {/* Medical Summary */}
             <div className="bg-white rounded-lg shadow-sm border p-6">

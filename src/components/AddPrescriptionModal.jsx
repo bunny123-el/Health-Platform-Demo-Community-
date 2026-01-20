@@ -134,8 +134,24 @@ export function AddPrescriptionModal({ onNavigate, formData }) {
 
       const prescription = await res.json();
 
-            // Send prescription email if patient email is available
-      const emailToUse = formData?.appointment?.patientEmail || patientEmail.trim();
+      // Determine which email to use - prioritize the email entered in the form
+      // If user entered an email in the form, use that; otherwise use appointment email
+      const enteredEmail = patientEmail.trim();
+      const appointmentEmail = formData?.appointment?.patientEmail || '';
+      const emailToUse = enteredEmail || appointmentEmail;
+      
+      console.log('📧 Email selection:');
+      console.log('   Entered email (form):', enteredEmail || '(empty)');
+      console.log('   Appointment email:', appointmentEmail || '(not available)');
+      console.log('   Selected email to use:', emailToUse || '(none)');
+      
+      if (!emailToUse) {
+        console.warn('⚠️ No patient email available - cannot send prescription email');
+        alert('Please enter a patient email address to send the prescription');
+        setError('Patient email is required to send prescription');
+        return;
+      }
+      
       if (emailToUse) {
         try {
           console.log('📧 Attempting to send prescription email to:', emailToUse);
@@ -149,15 +165,50 @@ export function AddPrescriptionModal({ onNavigate, formData }) {
           };
           
           const doc = generatePDF(pdfData);
-          const pdfBlob = doc.output('blob');
+          
+          // Use arrayBuffer for better compatibility, then convert to Blob
+          const pdfArrayBuffer = doc.output('arraybuffer');
+          const pdfBlob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
+          
+          console.log('📄 PDF generated:', {
+            size: pdfBlob.size,
+            type: pdfBlob.type,
+            arrayBufferSize: pdfArrayBuffer.byteLength
+          });
+
+          // Convert blob to File object for proper FormData handling
+          // File constructor is supported in modern browsers
+          let pdfFile;
+          if (typeof File !== 'undefined') {
+            pdfFile = new File([pdfBlob], 'prescription.pdf', { 
+              type: 'application/pdf' 
+            });
+          } else {
+            // Fallback for older browsers - use Blob directly
+            pdfFile = pdfBlob;
+          }
+          
+          console.log('📎 PDF File created:', {
+            name: pdfFile.name || 'prescription.pdf',
+            size: pdfFile.size,
+            type: pdfFile.type || 'application/pdf'
+          });
 
           // Create FormData to send file
           const emailFormData = new FormData();
-          emailFormData.append('email', emailToUse);
+          // Ensure we're using the correct email address
+          emailFormData.append('email', emailToUse.trim());
+          console.log('📤 Email address being sent to server:', emailToUse.trim());
           emailFormData.append('prescriptionId', prescription._id);
           emailFormData.append('patientName', formData?.appointment?.patientName || 'Patient');
           emailFormData.append('doctorName', formData?.appointment?.doctorId || 'Doctor');
-          emailFormData.append('pdf', pdfBlob, 'prescription.pdf');
+          emailFormData.append('diagnosis', formData?.diagnosis || formData?.primary_diagnosis || 'General Consultation');
+          emailFormData.append('medicines', JSON.stringify(validMedicines));
+          emailFormData.append('dietAdvice', dietAdvice.trim() || '');
+          emailFormData.append('followupDays', followupDays ? followupDays.toString() : '');
+          emailFormData.append('pdf', pdfFile, 'prescription.pdf');
+          
+          console.log('📤 Sending FormData with PDF attachment...');
 
           const emailRes = await fetch(`${API_BASE}/api/send-prescription-email`, {
             method: 'POST',
@@ -195,9 +246,13 @@ export function AddPrescriptionModal({ onNavigate, formData }) {
           });
           
           if (updateRes.ok) {
-            console.log('✅ Appointment status updated to completed');
+            const updatedAppointment = await updateRes.json();
+            console.log('✅ Appointment status updated to completed:', updatedAppointment);
+            // Store a flag to trigger refresh when returning to appointments page
+            sessionStorage.setItem('appointment_updated', 'true');
           } else {
-            console.warn('❌ Failed to update appointment status:', updateRes.status, await updateRes.text());
+            const errorText = await updateRes.text();
+            console.warn('❌ Failed to update appointment status:', updateRes.status, errorText);
           }
         } catch (updateErr) {
           console.warn('❌ Error updating appointment status:', updateErr);

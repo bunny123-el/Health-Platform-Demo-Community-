@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { PageHeader } from './PageHeader';
 import { Plus, Upload, Search, Eye } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './ui/table';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
 
@@ -37,11 +43,8 @@ export function SchoolRoster({ onNavigate }) {
     fetchStudents();
   }, [searchTerm, selectedGrade]);
 
-  const riskColor = (risk) =>
-    risk === 'High' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700';
-
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       <PageHeader
         title="School Roster"
         subtitle="View and manage student records"
@@ -49,138 +52,161 @@ export function SchoolRoster({ onNavigate }) {
       />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Action Buttons */}
-        <div className="flex flex-wrap gap-3 mb-6">
-          <button
+        {/* Actions */}
+        <div className="flex flex-wrap gap-3 mb-8">
+          <Button
             onClick={() => onNavigate('student_registration')}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors flex items-center"
+            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md"
           >
             <Plus className="w-4 h-4 mr-2" />
             Add Student
-          </button>
-          <button className="bg-white text-gray-700 px-4 py-2 rounded-lg border hover:bg-gray-50 transition-colors flex items-center">
+          </Button>
+          <Button
+            variant="outline"
+            className="border-2 border-dashed"
+          >
             <Upload className="w-4 h-4 mr-2" />
             Bulk Upload CSV
-          </button>
+          </Button>
         </div>
 
         {/* Search and Filter */}
-        <div className="bg-white rounded-lg shadow-sm border p-4 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-gray-700 text-sm mb-1">Search Students</label>
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="w-full border rounded-lg pl-10 pr-4 py-2"
-                  placeholder="Search by name..."
-                />
+        <Card className="mb-8 shadow-lg border-0 bg-gradient-to-r from-white to-blue-50">
+          <CardHeader className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-t-lg">
+            <CardTitle className="flex items-center gap-2">
+              <Search className="w-5 h-5" />
+              Search & Filter Students
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div>
+                <Label htmlFor="search" className="text-gray-700 font-medium">Search Students</Label>
+                <div className="relative mt-1">
+                  <Search className="w-4 h-4 absolute left-3 top-3 text-gray-400" />
+                  <Input
+                    id="search"
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                    placeholder="Search by name..."
+                  />
+                </div>
+              </div>
+              <div>
+                <Label htmlFor="grade" className="text-gray-700 font-medium">Filter by Grade</Label>
+                <Select value={selectedGrade} onValueChange={setSelectedGrade}>
+                  <SelectTrigger id="grade" className="mt-1">
+                    <SelectValue placeholder="All Grades" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="">All Grades</SelectItem>
+                    <SelectItem value="1">Grade 1</SelectItem>
+                    <SelectItem value="2">Grade 2</SelectItem>
+                    <SelectItem value="3">Grade 3</SelectItem>
+                    <SelectItem value="4">Grade 4</SelectItem>
+                    <SelectItem value="5">Grade 5</SelectItem>
+                    <SelectItem value="6">Grade 6</SelectItem>
+                    <SelectItem value="7">Grade 7</SelectItem>
+                    <SelectItem value="8">Grade 8</SelectItem>
+                    <SelectItem value="9">Grade 9</SelectItem>
+                    <SelectItem value="10">Grade 10</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex items-end">
+                <Button
+                  onClick={fetchStudents}
+                  disabled={loading}
+                  className="w-full bg-gray-900 hover:bg-black"
+                >
+                  {loading ? 'Loading...' : 'Refresh'}
+                </Button>
               </div>
             </div>
-            <div>
-              <label className="block text-gray-700 text-sm mb-1">Filter by Grade</label>
-              <select
-                value={selectedGrade}
-                onChange={(e) => setSelectedGrade(e.target.value)}
-                className="w-full border rounded-lg px-3 py-2"
-              >
-                <option value="">All Grades</option>
-                <option value="1">Grade 1</option>
-                <option value="2">Grade 2</option>
-                <option value="3">Grade 3</option>
-                <option value="4">Grade 4</option>
-                <option value="5">Grade 5</option>
-                <option value="6">Grade 6</option>
-                <option value="7">Grade 7</option>
-                <option value="8">Grade 8</option>
-                <option value="9">Grade 9</option>
-                <option value="10">Grade 10</option>
-              </select>
-            </div>
-            <div className="flex items-end">
-              <button
-                onClick={fetchStudents}
-                disabled={loading}
-                className="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:bg-blue-400 transition-colors"
-              >
-                {loading ? 'Loading...' : 'Refresh'}
-              </button>
-            </div>
-          </div>
-          {error && (
-            <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg">
-              Error: {error}
-            </div>
-          )}
-        </div>
+            {error && (
+              <div className="mt-4 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg">
+                Error: {error}
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Students Table */}
-        <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead className="bg-gray-50 border-b">
-                <tr>
-                  <th className="px-6 py-3 text-left text-gray-700">Name</th>
-                  <th className="px-6 py-3 text-left text-gray-700">Grade</th>
-                  <th className="px-6 py-3 text-left text-gray-700">Roll Number</th>
-                  <th className="px-6 py-3 text-left text-gray-700">Parent</th>
-                  <th className="px-6 py-3 text-left text-gray-700">Blood Group</th>
-                  <th className="px-6 py-3 text-left text-gray-700">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {loading ? (
-                  <tr>
-                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
-                      Loading students...
-                    </td>
-                  </tr>
-                ) : students.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
-                      No students found. <button onClick={() => onNavigate('student_registration')} className="text-blue-600 hover:underline">Add your first student</button>
-                    </td>
-                  </tr>
-                ) : (
-                  students.map((student) => (
-                    <tr key={student._id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 text-gray-900">
-                        {student.firstName} {student.lastName}
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">{student.grade || 'N/A'}</td>
-                      <td className="px-6 py-4 text-gray-600">{student.rollNumber || 'N/A'}</td>
-                      <td className="px-6 py-4 text-gray-600">
-                        {student.parentName || 'N/A'}
-                        {student.parentPhone && <br />}
-                        <span className="text-sm text-gray-500">{student.parentPhone}</span>
-                      </td>
-                      <td className="px-6 py-4 text-gray-600">{student.bloodGroup || 'N/A'}</td>
-                      <td className="px-6 py-4">
-                        <button 
-                          onClick={() => onNavigate('student_profile', { studentId: student._id })}
-                          className="text-blue-600 hover:text-blue-800 flex items-center mr-3"
-                        >
-                          <Eye className="w-4 h-4 mr-1" />
-                          View
-                        </button>
-                      </td>
-                    </tr>
-                  ))
-                )}
-                {students.length === 0 && (
-                  <tr>
-                    <td colSpan="6" className="px-6 py-4 text-center text-gray-500">
-                      No students found. <button onClick={() => onNavigate('student_registration')} className="text-blue-600 hover:underline">Add your first student</button>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+        <Card className="shadow-xl border-0 bg-gradient-to-r from-white to-indigo-50">
+          <CardHeader className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-t-lg">
+            <CardTitle className="flex items-center justify-between">
+              <span>Student Roster</span>
+              <span className="bg-white bg-opacity-20 px-3 py-1 rounded-full text-sm font-medium">
+                {students.length} Students
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow className="bg-gradient-to-r from-gray-50 to-gray-100">
+                    <TableHead className="font-semibold text-gray-700">Name</TableHead>
+                    <TableHead className="font-semibold text-gray-700">Grade</TableHead>
+                    <TableHead className="font-semibold text-gray-700">Roll Number</TableHead>
+                    <TableHead className="font-semibold text-gray-700">Parent</TableHead>
+                    <TableHead className="font-semibold text-gray-700">Blood Group</TableHead>
+                    <TableHead className="font-semibold text-gray-700">Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8 text-gray-500">Loading students...</TableCell>
+                    </TableRow>
+                  ) : students.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-10">
+                        <div className="text-gray-500 mb-2">No students found.</div>
+                        <Button variant="link" className="text-blue-600 p-0" onClick={() => onNavigate('student_registration')}>
+                          Add your first student
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    students.map((student, index) => (
+                      <TableRow key={student._id} className={`hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}`}>
+                        <TableCell className="font-medium text-gray-900">
+                          {student.firstName} {student.lastName}
+                        </TableCell>
+                        <TableCell className="text-gray-700">{student.grade || 'N/A'}</TableCell>
+                        <TableCell className="text-gray-700">{student.rollNumber || 'N/A'}</TableCell>
+                        <TableCell className="text-gray-700">
+                          <div>
+                            <p className="font-medium">{student.parentName || 'N/A'}</p>
+                            {student.parentPhone && <p className="text-sm text-gray-500">{student.parentPhone}</p>}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gradient-to-r from-red-100 to-pink-100 text-red-800">
+                            {student.bloodGroup || 'N/A'}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <Button 
+                            variant="ghost"
+                            className="text-blue-700 hover:text-blue-800 hover:bg-blue-50"
+                            onClick={() => onNavigate('student_profile', { studentId: student._id })}
+                          >
+                            <Eye className="w-4 h-4 mr-2" />
+                            View
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

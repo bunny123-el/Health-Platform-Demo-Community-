@@ -357,6 +357,28 @@ export function BookAppointment({ onNavigate }) {
 
       const selectedHospital = hospitals.find(h => h.id.toString() === formData.select_hospital);
 
+      // Get patient phone number
+      let patientPhone = '';
+      if (formData.patient_type === 'student' && formData.selected_student) {
+        const selectedStudent = students.find(s => s._id === formData.selected_student);
+        if (selectedStudent && selectedStudent.parentPhone) {
+          patientPhone = selectedStudent.parentPhone;
+        }
+      } else {
+        // Try to get phone from patient record
+        try {
+          const patientsRes = await fetch(`${API_BASE}/api/patients?limit=1`);
+          if (patientsRes.ok) {
+            const patientsData = await patientsRes.json();
+            if (patientsData.items && patientsData.items.length > 0) {
+              patientPhone = patientsData.items[0].phone || '';
+            }
+          }
+        } catch (err) {
+          console.log('Could not fetch patient phone');
+        }
+      }
+
       const appointmentData = {
         patientId: patientId,
         doctorId: formData.select_doctor,
@@ -370,7 +392,8 @@ export function BookAppointment({ onNavigate }) {
         status: 'confirmed', // Change to confirmed so it shows in doctor appointments
         patientName: patientName,
         patientAge: patientAge,
-        patientEmail: formData.patient_email
+        patientEmail: formData.patient_email,
+        patientPhone: patientPhone
       };
 
       const res = await fetch(`${API_BASE}/api/appointments`, {

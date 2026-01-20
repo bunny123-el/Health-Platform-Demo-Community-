@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { PageHeader } from './PageHeader';
 import { Save, RotateCcw } from 'lucide-react';
+import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Button } from './ui/button';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
 
@@ -68,7 +73,7 @@ export function StudentRegistration({ onNavigate }) {
         throw new Error(`Failed to register student: ${response.status}`);
       }
 
-      const result = await response.json();
+      await response.json();
       alert('Student registered successfully!');
       onNavigate('school_roster');
     } catch (err) {
@@ -103,232 +108,228 @@ export function StudentRegistration({ onNavigate }) {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
       <PageHeader
         title="Student Registration"
         subtitle="Add a new student to the school roster"
         onBack={() => onNavigate('school_roster')}
       />
       
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-sm border p-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Full Name */}
-            <div>
-              <label className="block text-gray-700 mb-2">
-                First Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.firstName}
-                onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter first name"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 mb-2">
-                Last Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={formData.lastName}
-                onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter last name"
-              />
-            </div>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Card className="shadow-xl border-0 bg-gradient-to-r from-white to-indigo-50">
+          <CardHeader className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-t-lg">
+            <CardTitle>Registration Form</CardTitle>
+          </CardHeader>
+          <CardContent className="p-6">
+            <form onSubmit={handleSubmit}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Full Name */}
+                <div>
+                  <Label className="text-gray-700 font-medium">First Name <span className="text-red-500">*</span></Label>
+                  <Input
+                    type="text"
+                    required
+                    value={formData.firstName}
+                    onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
+                    placeholder="Enter first name"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-gray-700 font-medium">Last Name <span className="text-red-500">*</span></Label>
+                  <Input
+                    type="text"
+                    required
+                    value={formData.lastName}
+                    onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
+                    placeholder="Enter last name"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Date of Birth */}
-            <div>
-              <label className="block text-gray-700 mb-2">
-                Date of Birth
-              </label>
-              <input
-                type="date"
-                value={formData.dob}
-                onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-            </div>
+                {/* Date of Birth */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Date of Birth</Label>
+                  <Input
+                    type="date"
+                    value={formData.dob}
+                    onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Gender */}
-            <div>
-              <label className="block text-gray-700 mb-2">
-                Gender
-              </label>
-              <select
-                value={formData.gender}
-                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="other">Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
+                {/* Gender */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Gender</Label>
+                  <Select value={formData.gender} onValueChange={(value) => setFormData({ ...formData, gender: value })}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select Gender" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            {/* Class/Grade */}
-            <div>
-              <label className="block text-gray-700 mb-2">Class / Grade</label>
-              <input
-                type="text"
-                value={formData.grade}
-                onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="e.g., 3, 4A"
-              />
-            </div>
+                {/* Class/Grade */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Class / Grade</Label>
+                  <Input
+                    type="text"
+                    value={formData.grade}
+                    onChange={(e) => setFormData({ ...formData, grade: e.target.value })}
+                    placeholder="e.g., 3, 4A"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Roll Number */}
-            <div>
-              <label className="block text-gray-700 mb-2">Roll Number</label>
-              <input
-                type="text"
-                value={formData.rollNumber}
-                onChange={(e) => setFormData({ ...formData, rollNumber: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter roll number"
-              />
-            </div>
+                {/* Roll Number */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Roll Number</Label>
+                  <Input
+                    type="text"
+                    value={formData.rollNumber}
+                    onChange={(e) => setFormData({ ...formData, rollNumber: e.target.value })}
+                    placeholder="Enter roll number"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Parent/Guardian Name */}
-            <div>
-              <label className="block text-gray-700 mb-2">Parent / Guardian Name</label>
-              <input
-                type="text"
-                value={formData.parentName}
-                onChange={(e) => setFormData({ ...formData, parentName: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Enter parent's name"
-              />
-            </div>
+                {/* Parent/Guardian Name */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Parent / Guardian Name</Label>
+                  <Input
+                    type="text"
+                    value={formData.parentName}
+                    onChange={(e) => setFormData({ ...formData, parentName: e.target.value })}
+                    placeholder="Enter parent's name"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Parent Phone */}
-            <div>
-              <label className="block text-gray-700 mb-2">Parent Phone</label>
-              <input
-                type="tel"
-                value={formData.parentPhone}
-                onChange={(e) => setFormData({ ...formData, parentPhone: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="+91 XXXXXXXXXX"
-              />
-            </div>
+                {/* Parent Phone */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Parent Phone</Label>
+                  <Input
+                    type="tel"
+                    value={formData.parentPhone}
+                    onChange={(e) => setFormData({ ...formData, parentPhone: e.target.value })}
+                    placeholder="+91 XXXXXXXXXX"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Blood Group */}
-            <div>
-              <label className="block text-gray-700 mb-2">Blood Group</label>
-              <select
-                value={formData.bloodGroup}
-                onChange={(e) => setFormData({ ...formData, bloodGroup: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Select Blood Group</option>
-                <option value="A+">A+</option>
-                <option value="A-">A-</option>
-                <option value="B+">B+</option>
-                <option value="B-">B-</option>
-                <option value="O+">O+</option>
-                <option value="O-">O-</option>
-                <option value="AB+">AB+</option>
-                <option value="AB-">AB-</option>
-              </select>
-            </div>
+                {/* Blood Group */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Blood Group</Label>
+                  <Select value={formData.bloodGroup} onValueChange={(value) => setFormData({ ...formData, bloodGroup: value })}>
+                    <SelectTrigger className="mt-1">
+                      <SelectValue placeholder="Select Blood Group" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="A+">A+</SelectItem>
+                      <SelectItem value="A-">A-</SelectItem>
+                      <SelectItem value="B+">B+</SelectItem>
+                      <SelectItem value="B-">B-</SelectItem>
+                      <SelectItem value="O+">O+</SelectItem>
+                      <SelectItem value="O-">O-</SelectItem>
+                      <SelectItem value="AB+">AB+</SelectItem>
+                      <SelectItem value="AB-">AB-</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            {/* Address */}
-            <div className="md:col-span-2">
-              <label className="block text-gray-700 mb-2">Address</label>
-              <textarea
-                value={formData.address}
-                onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                rows={3}
-                placeholder="Enter full address"
-              />
-            </div>
+                {/* Address */}
+                <div className="md:col-span-2">
+                  <Label className="text-gray-700 font-medium">Address</Label>
+                  <Input
+                    type="text"
+                    value={formData.address}
+                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                    placeholder="Enter full address"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Medical Notes */}
-            <div className="md:col-span-2">
-              <label className="block text-gray-700 mb-2">Medical Notes</label>
-              <textarea
-                value={formData.medicalNotes}
-                onChange={(e) => setFormData({ ...formData, medicalNotes: e.target.value })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                rows={2}
-                placeholder="Any allergies, chronic conditions, or special health needs"
-              />
-            </div>
+                {/* Medical Notes */}
+                <div className="md:col-span-2">
+                  <Label className="text-gray-700 font-medium">Medical Notes</Label>
+                  <textarea
+                    value={formData.medicalNotes}
+                    onChange={(e) => setFormData({ ...formData, medicalNotes: e.target.value })}
+                    rows={3}
+                    placeholder="Any allergies, chronic conditions, or special health needs"
+                    className="w-full mt-1 border rounded-md px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                  />
+                </div>
 
-            {/* Emergency Contact */}
-            <div>
-              <label className="block text-gray-700 mb-2">Emergency Contact Name</label>
-              <input
-                type="text"
-                value={formData.emergencyContact.name}
-                onChange={(e) => setFormData({
-                  ...formData,
-                  emergencyContact: { ...formData.emergencyContact, name: e.target.value }
-                })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Emergency contact name"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 mb-2">Emergency Contact Phone</label>
-              <input
-                type="tel"
-                value={formData.emergencyContact.phone}
-                onChange={(e) => setFormData({
-                  ...formData,
-                  emergencyContact: { ...formData.emergencyContact, phone: e.target.value }
-                })}
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Emergency contact phone"
-              />
-            </div>
+                {/* Emergency Contact */}
+                <div>
+                  <Label className="text-gray-700 font-medium">Emergency Contact Name</Label>
+                  <Input
+                    type="text"
+                    value={formData.emergencyContact.name}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      emergencyContact: { ...formData.emergencyContact, name: e.target.value }
+                    })}
+                    placeholder="Emergency contact name"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label className="text-gray-700 font-medium">Emergency Contact Phone</Label>
+                  <Input
+                    type="tel"
+                    value={formData.emergencyContact.phone}
+                    onChange={(e) => setFormData({
+                      ...formData,
+                      emergencyContact: { ...formData.emergencyContact, phone: e.target.value }
+                    })}
+                    placeholder="Emergency contact phone"
+                    className="mt-1"
+                  />
+                </div>
 
-            {/* Immunization Upload */}
-            <div className="md:col-span-2">
-              <label className="block text-gray-700 mb-2">Immunization Records</label>
-              <input
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
-                className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              />
-              <p className="text-gray-500 text-sm mt-1">Upload PDF or image file</p>
-            </div>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex gap-3 mt-6">
-            {error && (
-              <div className="flex-1 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg">
-                Error: {error}
+                {/* Immunization Upload */}
+                <div className="md:col-span-2">
+                  <Label className="text-gray-700 font-medium">Immunization Records</Label>
+                  <Input type="file" accept=".pdf,.jpg,.jpeg,.png" className="mt-1" />
+                  <p className="text-gray-500 text-sm mt-1">Upload PDF or image file</p>
+                </div>
               </div>
-            )}
-            <button
-              type="submit"
-              disabled={loading}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 disabled:bg-blue-400 transition-colors flex items-center"
-            >
-              <Save className="w-4 h-4 mr-2" />
-              {loading ? 'Saving...' : 'Save Student'}
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              disabled={loading}
-              className="bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 disabled:bg-gray-100 transition-colors flex items-center"
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Reset
-            </button>
-          </div>
-        </form>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col md:flex-row gap-3 mt-8">
+                {error && (
+                  <div className="flex-1 bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded-lg">
+                    Error: {error}
+                  </div>
+                )}
+                <Button
+                  type="submit"
+                  disabled={loading}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-md"
+                >
+                  <Save className="w-4 h-4 mr-2" />
+                  {loading ? 'Saving...' : 'Save Student'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleReset}
+                  disabled={loading}
+                  className="border-2"
+                >
+                  <RotateCcw className="w-4 h-4 mr-2" />
+                  Reset
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

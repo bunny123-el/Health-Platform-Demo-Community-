@@ -16,7 +16,22 @@ const MOCK_APPOINTMENT = {
   doctorName: 'Dr. Sarah Wilson'
 };
 
-export function TeleconsultStub({ onNavigate }) {
+export function TeleconsultStub({ onNavigate, formData }) {
+  // Get patient data from formData (passed from navigation) or use mock data
+  const patient = formData?.patient || formData?.appointment || {
+    name: formData?.patientName || MOCK_PATIENT.name,
+    age: formData?.patientAge || formData?.age || MOCK_PATIENT.age,
+    email: formData?.patientEmail || formData?.email || MOCK_PATIENT.email,
+    _id: formData?.patientId || formData?._id
+  };
+
+  const appointment = formData?.appointment || {
+    id: formData?.appointmentId || MOCK_APPOINTMENT.id,
+    patientName: patient.name || patient.patientName,
+    patientEmail: patient.email || patient.patientEmail,
+    doctorId: formData?.doctorId || 'DR-DEMO',
+    doctorName: formData?.doctorName || 'Dr. Sarah Wilson'
+  };
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState([
     { from: 'patient', text: 'My child has been squinting for 2 weeks.', time: '10:01' },
@@ -160,9 +175,9 @@ export function TeleconsultStub({ onNavigate }) {
   return (
     <div className="min-h-screen bg-gray-900">
       <PageHeader
-        title="Teleconsult — Demo"
-        subtitle={`Live Session with ${MOCK_PATIENT.name} (${MOCK_PATIENT.age})`}
-        onBack={() => onNavigate('doctor_appointments')}
+        title="Teleconsult — Video Call"
+        subtitle={`Live Session with ${patient.name || patient.patientName || 'Patient'} (${patient.age || patient.patientAge || 'N/A'})`}
+        onBack={() => onNavigate(formData?.returnTo || 'doctor_appointments')}
         className="text-white"
       />
       
@@ -176,7 +191,7 @@ export function TeleconsultStub({ onNavigate }) {
                 <Video className="w-32 h-32 text-gray-600 animate-pulse" />
                 <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded-lg text-sm flex items-center">
                   <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
-                  Patient: {MOCK_PATIENT.name}
+                  Patient: {patient.name || patient.patientName || 'Patient'}
                 </div>
                 <div className="absolute top-4 right-4 bg-red-600 text-white px-3 py-1 rounded-lg text-sm flex items-center animate-pulse">
                   <Clock className="w-3 h-3 mr-1" />
@@ -244,8 +259,11 @@ export function TeleconsultStub({ onNavigate }) {
             <div className="mt-6 grid grid-cols-2 gap-4">
               <button
                 onClick={() => onNavigate('add_prescription_modal', { 
-                  appointment: MOCK_APPOINTMENT,
-                  returnTo: 'teleconsult_stub'
+                  appointment: appointment,
+                  patient: patient,
+                  patientId: patient._id || patient.patientId,
+                  returnTo: 'teleconsult_stub',
+                  formData: formData
                 })}
                 className="bg-blue-600 text-white px-6 py-4 rounded-xl hover:bg-blue-700 transition-colors flex items-center justify-center shadow-lg font-medium"
               >

@@ -106,6 +106,7 @@ const appointmentSchema = new mongoose.Schema(
     patientName: { type: String, trim: true }, // For quick display
     patientAge: { type: String, trim: true }, // For quick display
     patientEmail: { type: String, trim: true }, // For prescription email
+    patientPhone: { type: String, trim: true }, // For WhatsApp calls
   },
   { timestamps: true }
 );

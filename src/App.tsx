@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { MainDashboard } from './components/MainDashboard.jsx';
 import { SchoolHome } from './components/SchoolHome';
@@ -16,7 +16,7 @@ import { NearbyHospitals } from './components/NearbyHospitals';
 import { DoctorAppointments } from './components/DoctorAppointments';
 import { ScreeningDetails } from './components/ScreeningDetails';
 import { PatientProfile } from './components/PatientProfile.jsx';
-import { TeleconsultStub } from './components/TeleconsultStub';
+import { TeleconsultStub } from './components/TeleconsultStub.jsx';
 import { BotsHub } from './components/BotsHub';
 import Login from './components/Login.jsx';
 import Signup from './components/Signup.jsx';
@@ -61,8 +61,59 @@ export type PageId =
   | 'signup';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState('home' as PageId);
+  // Helper function to validate page IDs
+  const isValidPageId = (pageId: string): boolean => {
+    const validPages: PageId[] = [
+      'home', 'school_home', 'student_registration', 'screening_schedule',
+      'screening_form', 'screening_results', 'school_reports', 'patient_dashboard',
+      'book_appointment', 'booking_confirmed', 'prescription_list', 'emergency_finder',
+      'nearby_hospitals', 'doctor_appointments', 'screening_details_ravi',
+      'patient_profile', 'teleconsult_stub', 'bots_hub', 'bot_bmi_demo',
+      'bot_symptom_demo', 'bot_screening_demo', 'referral_bot_modal',
+      'add_diagnosis_modal', 'add_prescription_modal', 'prescription_sent_confirm',
+      'student_list', 'login', 'signup'
+    ];
+    return validPages.includes(pageId as PageId);
+  };
+
+  // Initialize from URL hash if available, otherwise default to 'home'
+  const getInitialPage = (): PageId => {
+    const hash = window.location.hash.slice(1); // Remove the '#' symbol
+    if (hash && isValidPageId(hash)) {
+      return hash as PageId;
+    }
+    return 'home';
+  };
+
+  const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
   const [formData, setFormData] = useState({});
+
+  // Update URL hash when page changes
+  useEffect(() => {
+    if (currentPage !== 'home') {
+      window.location.hash = currentPage;
+    } else {
+      // Remove hash for home page to keep URL clean
+      if (window.location.hash) {
+        window.history.replaceState(null, '', window.location.pathname);
+      }
+    }
+  }, [currentPage]);
+
+  // Listen for hash changes (e.g., browser back/forward buttons)
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash && isValidPageId(hash)) {
+        setCurrentPage(hash as PageId);
+      } else if (!hash) {
+        setCurrentPage('home');
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
 
   const navigate = (pageId: PageId, data?: any) => {
     if (data) {
@@ -104,9 +155,9 @@ export default function App() {
       case 'screening_details_ravi':
         return <ScreeningDetails onNavigate={navigate} />;
       case 'patient_profile':
-        return <PatientProfile onNavigate={navigate} />;
+        return <PatientProfile onNavigate={navigate} formData={formData} />;
       case 'teleconsult_stub':
-        return <TeleconsultStub onNavigate={navigate} />;
+        return <TeleconsultStub onNavigate={navigate} formData={formData} />;
       case 'login':
         return <Login onNavigate={navigate} formData={formData} />;
       case 'signup':

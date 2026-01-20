@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PageHeader } from './PageHeader';
-import { Video, Eye, CheckCircle, Pill } from 'lucide-react';
+import { Video, Eye, CheckCircle, Pill, Phone } from 'lucide-react';
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
 
@@ -22,12 +22,38 @@ export function DoctorAppointments({ onNavigate }) {
         // For testing, show all appointments (not just today's)
         const todaysAppointments = data.items.filter(apt => apt.status === 'confirmed' || apt.status === 'pending'); // Show confirmed and pending appointments
         
-        const formattedAppointments = todaysAppointments.map((apt, index) => ({
+        // Fetch patient phone numbers if not in appointment
+        const appointmentsWithPhones = await Promise.all(
+          todaysAppointments.map(async (apt) => {
+            let phone = apt.patientPhone || apt.phone || '';
+            
+            // If no phone in appointment, try to fetch from patient record
+            if (!phone && apt.patientId) {
+              try {
+                const patientRes = await fetch(`${API_BASE}/api/patients/${apt.patientId}`);
+                if (patientRes.ok) {
+                  const patient = await patientRes.json();
+                  phone = patient.phone || '';
+                }
+              } catch (err) {
+                console.log('Could not fetch patient phone for', apt.patientId);
+              }
+            }
+            
+            return {
+              ...apt,
+              phone: phone || 'N/A'
+            };
+          })
+        );
+        
+        const formattedAppointments = appointmentsWithPhones.map((apt, index) => ({
           ...apt, // Include all original appointment data
           id: apt._id,
           time: apt.appointmentTime,
           patient: apt.patientName || 'Unknown Patient',
           age_class: apt.patientAge || 'N/A',
+          phone: apt.phone || 'N/A',
           type: apt.consultType,
           status: apt.status === 'confirmed' ? 'Upcoming' : 
                   apt.status === 'pending' ? 'Pending' : 
@@ -196,6 +222,7 @@ export function DoctorAppointments({ onNavigate }) {
                   <tr>
                     <th className="px-6 py-3 text-left text-gray-700">Time</th>
                     <th className="px-6 py-3 text-left text-gray-700">Patient</th>
+                    <th className="px-6 py-3 text-left text-gray-700">Phone</th>
                     <th className="px-6 py-3 text-left text-gray-700">Age</th>
                     <th className="px-6 py-3 text-left text-gray-700">Type</th>
                     <th className="px-6 py-3 text-left text-gray-700">Status</th>
@@ -207,6 +234,22 @@ export function DoctorAppointments({ onNavigate }) {
                     <tr key={apt.id || index} className="hover:bg-gray-50">
                       <td className="px-6 py-4 text-gray-900">{apt.time}</td>
                       <td className="px-6 py-4 text-gray-900">{apt.patient}</td>
+                      <td className="px-6 py-4 text-gray-600">
+                        {apt.phone && apt.phone !== 'N/A' ? (
+                          <a 
+                            href={`https://wa.me/${apt.phone.replace(/[^0-9]/g, '')}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-green-600 hover:text-green-800 flex items-center"
+                            title="Call on WhatsApp"
+                          >
+                            <Phone className="w-4 h-4 mr-1" />
+                            {apt.phone}
+                          </a>
+                        ) : (
+                          <span className="text-gray-400">N/A</span>
+                        )}
+                      </td>
                       <td className="px-6 py-4 text-gray-600">{apt.age_class}</td>
                       <td className="px-6 py-4 text-gray-700">{apt.type}</td>
                       <td className="px-6 py-4">
@@ -225,13 +268,62 @@ export function DoctorAppointments({ onNavigate }) {
                               Start
                             </button>
                           ) : (
-                            <button
-                              onClick={() => onNavigate(apt.link)}
-                              className="text-blue-600 hover:text-blue-800 flex items-center text-sm"
-                            >
-                              <Eye className="w-4 h-4 mr-1" />
-                              View
-                            </button>
+                            <>
+                              <button
+                                onClick={() => onNavigate(apt.link || 'patient_profile', {
+                                  patient: {
+                                    name: apt.patientName,
+                                    age: apt.patientAge,
+                                    email: apt.patientEmail,
+                                    _id: apt.patientId
+                                  },
+                                  appointment: apt,
+                                  patientName: apt.patientName,
+                                  patientAge: apt.patientAge,
+                                  patientEmail: apt.patientEmail,
+                                  patientId: apt.patientId
+                                })}
+                                className="text-blue-600 hover:text-blue-800 flex items-center text-sm"
+                              >
+                                <Eye className="w-4 h-4 mr-1" />
+                                View
+                              </button>
+                              {apt.phone && apt.phone !== 'N/A' ? (
+                                <a
+                                  href={`https://wa.me/${apt.phone.replace(/[^0-9]/g, '')}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-green-600 hover:text-green-800 flex items-center text-sm"
+                                  title="Call on WhatsApp"
+                                >
+                                  <Phone className="w-4 h-4 mr-1" />
+                                  WhatsApp
+                                </a>
+                              ) : (
+                                <button
+                                  onClick={() => onNavigate('teleconsult_stub', {
+                                    patient: {
+                                      name: apt.patientName,
+                                      age: apt.patientAge,
+                                      email: apt.patientEmail,
+                                      _id: apt.patientId
+                                    },
+                                    appointment: apt,
+                                    patientName: apt.patientName,
+                                    patientAge: apt.patientAge,
+                                    patientEmail: apt.patientEmail,
+                                    patientId: apt.patientId,
+                                    doctorId: apt.doctorId,
+                                    returnTo: 'doctor_appointments'
+                                  })}
+                                  className="text-green-600 hover:text-green-800 flex items-center text-sm"
+                                  title="Video Call (No phone number)"
+                                >
+                                  <Video className="w-4 h-4 mr-1" />
+                                  Video Call
+                                </button>
+                              )}
+                            </>
                           )}
                           <button
                             onClick={() => onNavigate('add_prescription_modal', { 

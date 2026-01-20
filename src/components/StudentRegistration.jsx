@@ -160,18 +160,26 @@ export function StudentRegistration({ onNavigate }) {
 
                 {/* Gender */}
                 <div>
-                  <Label className="text-gray-700 font-medium">Gender</Label>
-                  <Select value={formData.gender} onValueChange={(value) => setFormData({ ...formData, gender: value })}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Select Gender" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+  <Label className="text-gray-700 font-medium">Gender</Label>
+
+  <div className="mt-2 flex rounded-lg border border-gray-300 overflow-hidden shadow-sm">
+    {['male', 'female', 'other'].map((g) => (
+      <button
+        key={g}
+        type="button"
+        onClick={() => setNewStudent({ ...newStudent, gender: g })}
+        className={`flex-1 py-2 text-sm font-semibold capitalize transition-all
+          ${
+            newStudent.gender === g
+              ? 'bg-blue-600 text-white'
+              : 'bg-white text-gray-700 hover:bg-gray-100'
+          }`}
+      >
+        {g}
+      </button>
+    ))}
+  </div>
+</div>
 
                 {/* Class/Grade */}
                 <div>
@@ -223,23 +231,27 @@ export function StudentRegistration({ onNavigate }) {
 
                 {/* Blood Group */}
                 <div>
-                  <Label className="text-gray-700 font-medium">Blood Group</Label>
-                  <Select value={formData.bloodGroup} onValueChange={(value) => setFormData({ ...formData, bloodGroup: value })}>
-                    <SelectTrigger className="mt-1">
-                      <SelectValue placeholder="Select Blood Group" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="A+">A+</SelectItem>
-                      <SelectItem value="A-">A-</SelectItem>
-                      <SelectItem value="B+">B+</SelectItem>
-                      <SelectItem value="B-">B-</SelectItem>
-                      <SelectItem value="O+">O+</SelectItem>
-                      <SelectItem value="O-">O-</SelectItem>
-                      <SelectItem value="AB+">AB+</SelectItem>
-                      <SelectItem value="AB-">AB-</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+  <Label className="text-gray-700 font-medium">Blood Group</Label>
+
+  <div className="mt-2 grid grid-cols-4 gap-2">
+    {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => (
+      <button
+        key={bg}
+        type="button"
+        onClick={() => setNewStudent({ ...newStudent, bloodGroup: bg })}
+        className={`py-2 rounded-md text-sm font-bold border transition-all shadow-sm
+          ${
+            newStudent.bloodGroup === bg
+              ? 'bg-red-600 text-white border-red-600'
+              : 'bg-white text-gray-700 border-gray-300 hover:bg-red-50'
+          }`}
+      >
+        {bg}
+      </button>
+    ))}
+  </div>
+</div>
+
 
                 {/* Address */}
                 <div className="md:col-span-2">

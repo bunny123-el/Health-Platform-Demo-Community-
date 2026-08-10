@@ -2,6 +2,7 @@
 
 const express = require('express');
 const mongoose = require('mongoose');
+const { triage, summarizeVisit } = require('./ai');
 
 // Student schema & model
 const studentSchema = new mongoose.Schema(
@@ -24,6 +25,36 @@ const studentSchema = new mongoose.Schema(
     },
     medicalNotes: { type: String, trim: true },
     tags: [{ type: String, trim: true }],
+    // Medical Records Fields
+    bloodType: { type: String, enum: ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', ''], default: '' },
+    allergies: [{ type: String, trim: true }],
+    chronicConditions: [{ type: String, trim: true }],
+    currentMedications: [{
+      name: { type: String, trim: true },
+      dosage: { type: String, trim: true },
+      frequency: { type: String, trim: true },
+      prescribedBy: { type: String, trim: true },
+      startDate: { type: Date }
+    }],
+    emergencyContacts: [{
+      name: { type: String, trim: true },
+      relationship: { type: String, trim: true },
+      phone: { type: String, trim: true },
+      isPrimary: { type: Boolean, default: false }
+    }],
+    familyMedicalHistory: { type: String, trim: true },
+    growthRecords: [{
+      date: { type: Date, required: true },
+      heightCm: { type: Number },
+      weightKg: { type: Number },
+      bmi: { type: Number },
+      recordedBy: { type: String, trim: true }
+    }],
+    insuranceInfo: {
+      provider: { type: String, trim: true },
+      policyNumber: { type: String, trim: true },
+      validUntil: { type: Date }
+    },
   },
   { timestamps: true }
 );
@@ -107,6 +138,18 @@ const appointmentSchema = new mongoose.Schema(
     patientAge: { type: String, trim: true }, // For quick display
     patientEmail: { type: String, trim: true }, // For prescription email
     patientPhone: { type: String, trim: true }, // For WhatsApp calls
+    studentGrade: { type: String, trim: true }, // For school filtering
+    studentRollNumber: { type: String, trim: true }, // For student identification
+    // Hospital approval fields
+    hospitalApprovalStatus: {
+      type: String,
+      enum: ['pending', 'approved', 'rejected'],
+      default: 'pending'
+    },
+    hospitalReviewedBy: { type: String, trim: true },
+    hospitalReviewedAt: { type: Date },
+    hospitalNotes: { type: String, trim: true },
+    rejectionReason: { type: String, trim: true }
   },
   { timestamps: true }
 );
@@ -134,6 +177,56 @@ const prescriptionSchema = new mongoose.Schema(
 );
 
 const Prescription = mongoose.models.Prescription || mongoose.model('Prescription', prescriptionSchema);
+
+// Vaccination schema & model
+const vaccinationSchema = new mongoose.Schema(
+  {
+    studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
+    vaccineName: { type: String, required: true, trim: true },
+    doseNumber: { type: Number, required: true },
+    dateAdministered: { type: Date, required: true },
+    dueDate: { type: Date },
+    nextDueDate: { type: Date },
+    status: { type: String, enum: ['complete', 'due', 'overdue'], default: 'complete' },
+    administeredBy: { type: String, trim: true },
+    batchNumber: { type: String, trim: true },
+    location: { type: String, trim: true },
+    notes: { type: String, trim: true },
+    sideEffects: { type: String, trim: true }
+  },
+  { timestamps: true }
+);
+vaccinationSchema.index({ studentId: 1, vaccineName: 1 });
+
+const Vaccination = mongoose.models.Vaccination || mongoose.model('Vaccination', vaccinationSchema);
+
+// Incident schema & model
+const incidentSchema = new mongoose.Schema(
+  {
+    studentId: { type: mongoose.Schema.Types.ObjectId, ref: 'Student', required: true },
+    studentName: { type: String, trim: true }, // For quick display
+    incidentType: { type: String, required: true, enum: ['injury', 'illness', 'accident', 'other'], trim: true },
+    severity: { type: String, required: true, enum: ['minor', 'moderate', 'severe'], default: 'minor' },
+    description: { type: String, required: true, trim: true },
+    dateTime: { type: Date, required: true },
+    location: { type: String, trim: true },
+    witnessedBy: { type: String, trim: true },
+    treatmentGiven: { type: String, trim: true },
+    photoUrl: { type: String, trim: true },
+    parentNotified: { type: Boolean, default: false },
+    notificationMethod: { type: String, trim: true },
+    parentNotifiedAt: { type: Date },
+    followUpRequired: { type: Boolean, default: false },
+    followUpNotes: { type: String, trim: true },
+    status: { type: String, enum: ['reported', 'under_review', 'resolved'], default: 'reported' },
+    reportedBy: { type: String, trim: true },
+    resolvedAt: { type: Date }
+  },
+  { timestamps: true }
+);
+incidentSchema.index({ studentId: 1, dateTime: -1 });
+
+const Incident = mongoose.models.Incident || mongoose.model('Incident', incidentSchema);
 
 function buildCrudRouter(Model, options = {}) {
   const router = express.Router();
@@ -233,6 +326,55 @@ function registerApi(app) {
   api.use('/screening-camps', buildCrudRouter(ScreeningCamp));
   api.use('/appointments', buildCrudRouter(Appointment));
   api.use('/prescriptions', buildCrudRouter(Prescription));
+  api.use('/vaccinations', buildCrudRouter(Vaccination));
+  api.use('/incidents', buildCrudRouter(Incident));
+
+  // ---- AI endpoints (demo) ----
+  const aiRate = new Map(); // ip -> { count, resetAt }
+  function aiRateLimit(req, res, next) {
+    const ip = req.headers['x-forwarded-for']?.toString().split(',')[0].trim() || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const windowMs = 60_000;
+    const max = Number(process.env.AI_RATE_LIMIT_PER_MINUTE || 20);
+    const entry = aiRate.get(ip);
+    if (!entry || entry.resetAt <= now) {
+      aiRate.set(ip, { count: 1, resetAt: now + windowMs });
+      return next();
+    }
+    if (entry.count >= max) {
+      return res.status(429).json({ message: 'Too many AI requests. Try again in a minute.' });
+    }
+    entry.count += 1;
+    return next();
+  }
+
+  api.post('/ai/triage', aiRateLimit, async (req, res) => {
+    try {
+      const { symptoms, age, sex, duration, medicalHistory } = req.body || {};
+      if (!symptoms || String(symptoms).trim().length < 3) {
+        return res.status(400).json({ message: 'symptoms is required' });
+      }
+      const result = await triage({ symptoms, age, sex, duration, medicalHistory });
+      res.json(result);
+    } catch (err) {
+      console.error('AI triage error', err);
+      res.status(err.status || 500).json({ message: err.message || 'AI error' });
+    }
+  });
+
+  api.post('/ai/summarize', aiRateLimit, async (req, res) => {
+    try {
+      const { notes, patientContext } = req.body || {};
+      if (!notes || String(notes).trim().length < 3) {
+        return res.status(400).json({ message: 'notes is required' });
+      }
+      const result = await summarizeVisit({ notes, patientContext });
+      res.json(result);
+    } catch (err) {
+      console.error('AI summarize error', err);
+      res.status(err.status || 500).json({ message: err.message || 'AI error' });
+    }
+  });
 
   // Simple stats endpoint (optional)
   api.get('/stats/summary', async (req, res) => {
@@ -248,7 +390,120 @@ function registerApi(app) {
     }
   });
 
+  // Hospital approval endpoints
+  api.post('/appointments/:id/hospital-approve', async (req, res) => {
+    try {
+      const appointment = await Appointment.findByIdAndUpdate(
+        req.params.id,
+        {
+          hospitalApprovalStatus: 'approved',
+          hospitalReviewedBy: req.body.reviewedBy,
+          hospitalReviewedAt: new Date(),
+          hospitalNotes: req.body.notes
+        },
+        { new: true }
+      );
+
+      if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
+
+      res.json({ message: 'Appointment approved', appointment });
+    } catch (err) {
+      console.error('Approval error', err);
+      res.status(500).json({ message: 'Server error', error: err.message });
+    }
+  });
+
+  api.post('/appointments/:id/hospital-reject', async (req, res) => {
+    try {
+      const appointment = await Appointment.findByIdAndUpdate(
+        req.params.id,
+        {
+          hospitalApprovalStatus: 'rejected',
+          hospitalReviewedBy: req.body.reviewedBy,
+          hospitalReviewedAt: new Date(),
+          rejectionReason: req.body.reason,
+          hospitalNotes: req.body.notes
+        },
+        { new: true }
+      );
+
+      if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
+
+      res.json({ message: 'Appointment rejected', appointment });
+    } catch (err) {
+      console.error('Rejection error', err);
+      res.status(500).json({ message: 'Server error', error: err.message });
+    }
+  });
+
+  // Analytics endpoints
+  api.get('/analytics/overview', async (req, res) => {
+    try {
+      const [studentCount, appointmentCount, vaccinationCount, incidentCount] = await Promise.all([
+        Student.countDocuments(),
+        Appointment.countDocuments(),
+        Vaccination.countDocuments(),
+        Incident.countDocuments(),
+      ]);
+
+      // Appointments this month
+      const startOfMonth = new Date();
+      startOfMonth.setDate(1);
+      startOfMonth.setHours(0, 0, 0, 0);
+      const appointmentsThisMonth = await Appointment.countDocuments({
+        appointmentDate: { $gte: startOfMonth }
+      });
+
+      res.json({
+        studentCount,
+        appointmentCount,
+        appointmentsThisMonth,
+        vaccinationCount,
+        incidentCount
+      });
+    } catch (err) {
+      console.error('Analytics error', err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
+
+  // Vaccination compliance stats
+  api.get('/analytics/vaccinations', async (req, res) => {
+    try {
+      const vaccinationStats = await Vaccination.aggregate([
+        {
+          $group: {
+            _id: '$status',
+            count: { $sum: 1 }
+          }
+        }
+      ]);
+      res.json(vaccinationStats);
+    } catch (err) {
+      console.error('Vaccination stats error', err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
+
+  // Incident stats
+  api.get('/analytics/incidents', async (req, res) => {
+    try {
+      const incidentStats = await Incident.aggregate([
+        {
+          $group: {
+            _id: '$incidentType',
+            count: { $sum: 1 }
+          }
+        }
+      ]);
+      res.json(incidentStats);
+    } catch (err) {
+      console.error('Incident stats error', err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  });
+
   app.use('/api', api);
 }
 
-module.exports = { registerApi, Student, Patient, Screening, ScreeningCamp, Appointment, Prescription };
+module.exports = { registerApi, Student, Patient, Screening, ScreeningCamp, Appointment, Prescription, Vaccination, Incident };

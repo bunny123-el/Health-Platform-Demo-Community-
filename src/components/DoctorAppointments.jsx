@@ -18,15 +18,18 @@ export function DoctorAppointments({ onNavigate }) {
         const res = await fetch(`${API_BASE}/api/appointments`);
         if (!res.ok) throw new Error(`Request failed: ${res.status}`);
         const data = await res.json();
-        
-        // For testing, show all appointments (not just today's)
-        const todaysAppointments = data.items.filter(apt => apt.status === 'confirmed' || apt.status === 'pending'); // Show confirmed and pending appointments
-        
+
+        // Filter appointments: only show those approved by hospital AND confirmed/pending
+        const approvedAppointments = data.items.filter(apt =>
+          (apt.status === 'confirmed' || apt.status === 'pending') &&
+          apt.hospitalApprovalStatus === 'approved'
+        );
+
         // Fetch patient phone numbers if not in appointment
         const appointmentsWithPhones = await Promise.all(
-          todaysAppointments.map(async (apt) => {
+          approvedAppointments.map(async (apt) => {
             let phone = apt.patientPhone || apt.phone || '';
-            
+
             // If no phone in appointment, try to fetch from patient record
             if (!phone && apt.patientId) {
               try {
@@ -39,14 +42,14 @@ export function DoctorAppointments({ onNavigate }) {
                 console.log('Could not fetch patient phone for', apt.patientId);
               }
             }
-            
+
             return {
               ...apt,
               phone: phone || 'N/A'
             };
           })
         );
-        
+
         const formattedAppointments = appointmentsWithPhones.map((apt, index) => ({
           ...apt, // Include all original appointment data
           id: apt._id,
@@ -55,16 +58,16 @@ export function DoctorAppointments({ onNavigate }) {
           age_class: apt.patientAge || 'N/A',
           phone: apt.phone || 'N/A',
           type: apt.consultType,
-          status: apt.status === 'confirmed' ? 'Upcoming' : 
-                  apt.status === 'pending' ? 'Pending' : 
-                  apt.status === 'completed' ? 'Completed' : 'Cancelled',
+          status: apt.status === 'confirmed' ? 'Upcoming' :
+            apt.status === 'pending' ? 'Pending' :
+              apt.status === 'completed' ? 'Completed' : 'Cancelled',
           statusColor: apt.status === 'confirmed' ? 'bg-blue-100 text-blue-700' :
-                       apt.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
-                       apt.status === 'completed' ? 'bg-green-100 text-green-700' :
-                       'bg-red-100 text-red-700',
+            apt.status === 'pending' ? 'bg-yellow-100 text-yellow-700' :
+              apt.status === 'completed' ? 'bg-green-100 text-green-700' :
+                'bg-red-100 text-red-700',
           link: 'patient_profile'
         }));
-        
+
         setAppointments(formattedAppointments);
       } catch (e) {
         setError(e.message);
@@ -129,7 +132,7 @@ export function DoctorAppointments({ onNavigate }) {
         setLoading(false);
       }
     }
-    
+
     fetchAppointments();
   }, []);
 
@@ -171,14 +174,14 @@ export function DoctorAppointments({ onNavigate }) {
         subtitle={loading ? 'Loading appointments...' : `${appointments.length} appointments scheduled for today`}
         onBack={() => onNavigate('home')}
       />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
             <p className="text-red-700">Error loading appointments: {error}</p>
           </div>
         )}
-        
+
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-white rounded-lg shadow-sm border p-4">
@@ -236,7 +239,7 @@ export function DoctorAppointments({ onNavigate }) {
                       <td className="px-6 py-4 text-gray-900">{apt.patient}</td>
                       <td className="px-6 py-4 text-gray-600">
                         {apt.phone && apt.phone !== 'N/A' ? (
-                          <a 
+                          <a
                             href={`https://wa.me/${apt.phone.replace(/[^0-9]/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -326,7 +329,7 @@ export function DoctorAppointments({ onNavigate }) {
                             </>
                           )}
                           <button
-                            onClick={() => onNavigate('add_prescription_modal', { 
+                            onClick={() => onNavigate('add_prescription_modal', {
                               appointment: apt,
                               patientId: apt.patientId,
                               patientName: apt.patientName,

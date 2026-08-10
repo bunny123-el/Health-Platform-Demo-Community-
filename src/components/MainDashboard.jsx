@@ -71,24 +71,32 @@ export function MainDashboard({ onNavigate }) {
 
   const photos = [
     {
-      src: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=400&q=80',
+      src: 'https://images.unsplash.com/photo-1559757148-5c350d0d3c56?auto=format&fit=crop&w=900&q=80',
       alt: 'Modern hospital facility',
-      caption: 'State-of-the-art healthcare facilities'
+      title: 'Campus Health Center',
+      caption: 'State-of-the-art healthcare facilities',
+      description: 'A healthy campus starts with modern clinical spaces for students and staff.'
     },
     {
-      src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?auto=format&fit=crop&w=400&q=80',
+      src: 'https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=900&q=80',
       alt: 'School health screening',
-      caption: 'School health programs and screenings'
+      title: 'Student Wellness Screening',
+      caption: 'School health programs and screenings',
+      description: 'Structured screening events help identify student needs early and keep classrooms safe.'
     },
     {
-      src: 'https://images.unsplash.com/photo-1612277795421-9bc7706a4a34?auto=format&fit=crop&w=400&q=80',
+      src: 'https://images.unsplash.com/photo-1612277795421-9bc7706a4a34?auto=format&fit=crop&w=900&q=80',
       alt: 'Telemedicine consultation',
-      caption: 'Remote healthcare consultations'
+      title: 'Virtual Care Sessions',
+      caption: 'Remote healthcare consultations',
+      description: 'Telemedicine extends care beyond campus, offering faster access to physicians.'
     },
     {
-      src: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=400&q=80',
+      src: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?auto=format&fit=crop&w=900&q=80',
       alt: 'Medical technology',
-      caption: 'Advanced medical technology integration'
+      title: 'Digital Health Tools',
+      caption: 'Advanced medical technology integration',
+      description: 'Analytics and digital workflows make school health management more efficient.'
     }
   ];
 
@@ -175,16 +183,24 @@ export function MainDashboard({ onNavigate }) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {photos.map((photo, index) => (
-            <div key={index} className="bg-white/90 backdrop-blur-sm rounded-lg shadow-xl border border-white/20 overflow-hidden hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 transform cursor-pointer hover:bg-white/95">
-              <div className="aspect-w-4 aspect-h-3">
+            <div key={index} className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-xl border border-white/20 overflow-hidden hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 transform cursor-pointer hover:bg-white/95 flex flex-col h-full">
+              <div className="relative w-full h-64 overflow-hidden bg-gray-100">
                 <ImageWithFallback
                   src={photo.src}
                   alt={photo.alt}
-                  className="w-full h-48 object-cover"
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
               </div>
-              <div className="p-4 bg-gradient-to-r from-blue-50/80 to-purple-50/80 backdrop-blur-sm">
-                <p className="text-sm text-gray-700">{photo.caption}</p>
+              <div className="p-6 bg-gradient-to-r from-blue-50/90 to-purple-50/90 backdrop-blur-sm flex-grow flex flex-col justify-between">
+                <div>
+                  <h4 className="text-lg font-semibold text-gray-900 mb-2">{photo.title}</h4>
+                  <p className="text-sm text-gray-600 mb-3">{photo.caption}</p>
+                  <p className="text-sm text-gray-700">{photo.description}</p>
+                </div>
+                <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-700">
+                  Learn more
+                  <ArrowRight className="h-4 w-4" />
+                </div>
               </div>
             </div>
           ))}

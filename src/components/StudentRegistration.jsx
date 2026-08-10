@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { API_BASE } from '../utils/api';
 import { PageHeader } from './PageHeader';
 import { Save, RotateCcw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -7,7 +8,6 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
-const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:3000';
 
 export function StudentRegistration({ onNavigate }) {
   const [formData, setFormData] = useState({
@@ -114,7 +114,7 @@ export function StudentRegistration({ onNavigate }) {
         subtitle="Add a new student to the school roster"
         onBack={() => onNavigate('school_roster')}
       />
-      
+
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Card className="shadow-xl border-0 bg-gradient-to-r from-white to-indigo-50">
           <CardHeader className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-t-lg">
@@ -159,29 +159,46 @@ export function StudentRegistration({ onNavigate }) {
                 </div>
 
                 {/* Gender */}
+                {/* Gender */}
                 <div>
-  <Label className="text-gray-700 font-medium">Gender</Label>
+                  <Label className="text-gray-700 font-medium">Gender</Label>
 
-  <div className="mt-2 flex rounded-lg border border-gray-400 bg-gray-50 shadow-sm overflow-hidden focus-within:ring-2 focus-within:ring-blue-300">
-    {['male', 'female', 'other'].map((g, index) => (
-      <button
-        key={g}
-        type="button"
-        onClick={() => setNewStudent({ ...newStudent, gender: g })}
-        className={`flex-1 py-2 text-sm font-semibold capitalize transition-all
-          ${
-            newStudent.gender === g
-              ? 'bg-blue-600 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-          }
+                  <div
+                    className="
+      mt-2
+      flex
+      h-11
+      rounded-md
+      border
+      border-gray-300
+      bg-gray-50
+      shadow-sm
+      overflow-hidden
+    "
+                  >
+                    {['male', 'female', 'other'].map((g, index) => (
+                      <button
+                        key={g}
+                        type="button"
+                        onClick={() => setFormData({ ...formData, gender: g })}
+                        className={`
+          flex-1
+          text-sm
+          font-semibold
+          capitalize
+          transition-colors
+          ${formData.gender === g
+                            ? 'bg-blue-600 text-white'
+                            : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                          }
           ${index !== 0 ? 'border-l border-gray-300' : ''}
         `}
-      >
-        {g}
-      </button>
-    ))}
-  </div>
-</div>
+                      >
+                        {g}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
 
                 {/* Class/Grade */}
@@ -234,26 +251,25 @@ export function StudentRegistration({ onNavigate }) {
 
                 {/* Blood Group */}
                 <div>
-  <Label className="text-gray-700 font-medium">Blood Group</Label>
+                  <Label className="text-gray-700 font-medium">Blood Group</Label>
 
-  <div className="mt-2 grid grid-cols-4 gap-2">
-    {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => (
-      <button
-        key={bg}
-        type="button"
-        onClick={() => setNewStudent({ ...newStudent, bloodGroup: bg })}
-        className={`py-2 rounded-md text-sm font-bold border transition-all shadow-sm
-          ${
-            newStudent.bloodGroup === bg
-              ? 'bg-red-600 text-white border-red-600'
-              : 'bg-white text-gray-700 border-gray-300 hover:bg-red-50'
-          }`}
-      >
-        {bg}
-      </button>
-    ))}
-  </div>
-</div>
+                  <div className="mt-2 grid grid-cols-4 gap-2">
+                    {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => (
+                      <button
+                        key={bg}
+                        type="button"
+                        onClick={() => setNewStudent({ ...newStudent, bloodGroup: bg })}
+                        className={`py-2 rounded-md text-sm font-bold border transition-all shadow-sm
+          ${newStudent.bloodGroup === bg
+                            ? 'bg-red-600 text-white border-red-600'
+                            : 'bg-white text-gray-700 border-gray-300 hover:bg-red-50'
+                          }`}
+                      >
+                        {bg}
+                      </button>
+                    ))}
+                  </div>
+                </div>
 
 
                 {/* Address */}

@@ -1,8 +1,18 @@
 import { PageHeader } from './PageHeader';
-import { Bot, Activity, Building2, FileText, Pill } from 'lucide-react';
+import { Bot, Activity, Building2, FileText, Sparkles } from 'lucide-react';
 
 export function BotsHub({ onNavigate }) {
   const bots = [
+    {
+      id: 'health_assistant_ai',
+      title: 'Health Assistant (AI)',
+      desc: 'Real AI triage + visit summary (server-powered)',
+      icon: Sparkles,
+      color: 'bg-emerald-500',
+      lightColor: 'bg-emerald-50',
+      textColor: 'text-emerald-600',
+      link: 'health_assistant_ai'
+    },
     {
       id: 'symptom_checker',
       title: 'Symptom Checker Bot',
@@ -32,16 +42,6 @@ export function BotsHub({ onNavigate }) {
       lightColor: 'bg-purple-50',
       textColor: 'text-purple-600',
       link: 'bot_screening_demo'
-    },
-    {
-      id: 'med_info',
-      title: 'Medication Info Bot',
-      desc: 'Explains common medications',
-      icon: Pill,
-      color: 'bg-pink-500',
-      lightColor: 'bg-pink-50',
-      textColor: 'text-pink-600',
-      link: 'bots_hub'
     }
   ];
 
@@ -49,7 +49,7 @@ export function BotsHub({ onNavigate }) {
     <div className="min-h-screen bg-gray-50">
       <PageHeader
         title="Bots Hub — Health AI Assistants"
-        subtitle="4 simulated AI bots for various health tasks (demo only)"
+        subtitle="3 simulated AI bots for various health tasks (demo only)"
         onBack={() => onNavigate('home')}
       />
       

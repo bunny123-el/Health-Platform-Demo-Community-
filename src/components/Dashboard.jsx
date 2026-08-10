@@ -93,7 +93,7 @@ export function Dashboard({ onNavigate }) {
               onClick={() => {
                 // Bot hub is public; other sections require auth per-role
                 if (tile.id === 'bots') return onNavigate(tile.link);
-                const role = tile.id === 'school' ? 'student' : tile.id;
+                const role = tile.id === 'school' ? 'admin' : tile.id;
                 if (auth.isAuthenticated(role)) {
                   return onNavigate(tile.link);
                 }
@@ -111,10 +111,10 @@ export function Dashboard({ onNavigate }) {
                   </span>
                 )}
               </div>
-              
+
               <h3 className="text-gray-900 mb-2">{tile.title}</h3>
               <p className="text-gray-600 text-sm mb-4">{tile.subtitle}</p>
-              
+
               <div className="flex items-center text-sm group-hover:translate-x-1 transition-transform">
                 <span className={tile.textColor}>Open Section</span>
                 <ArrowRight className={`w-4 h-4 ml-2 ${tile.textColor}`} />

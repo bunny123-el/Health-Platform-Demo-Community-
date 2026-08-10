@@ -1,5 +1,5 @@
 import { PageHeader } from './PageHeader';
-import { Users, Calendar, ClipboardList, FileText, AlertTriangle } from 'lucide-react';
+import { Users, Calendar, ClipboardList, FileText, AlertTriangle, Syringe, AlertOctagon } from 'lucide-react';
 
 export function SchoolHome({ onNavigate }) {
   const cards = [
@@ -13,13 +13,31 @@ export function SchoolHome({ onNavigate }) {
       textColor: 'text-blue-600'
     },
     {
+      title: 'Vaccination Tracking',
+      desc: 'Monitor vaccination records and compliance',
+      icon: Syringe,
+      link: 'vaccination_dashboard',
+      color: 'bg-green-500',
+      lightColor: 'bg-green-50',
+      textColor: 'text-green-600'
+    },
+    {
+      title: 'Incident Reports',
+      desc: 'Report and track health incidents',
+      icon: AlertOctagon,
+      link: 'incident_timeline',
+      color: 'bg-red-500',
+      lightColor: 'bg-red-50',
+      textColor: 'text-red-600'
+    },
+    {
       title: 'Schedule Screening',
       desc: 'Create a screening camp',
       icon: Calendar,
       link: 'screening_schedule',
-      color: 'bg-green-500',
-      lightColor: 'bg-green-50',
-      textColor: 'text-green-600'
+      color: 'bg-teal-500',
+      lightColor: 'bg-teal-50',
+      textColor: 'text-teal-600'
     },
     {
       title: 'Screening Forms',
@@ -48,7 +66,7 @@ export function SchoolHome({ onNavigate }) {
         subtitle="Student health management and screening workflows"
         onBack={() => onNavigate('home')}
       />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Alert */}
         <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6 flex items-start">
@@ -61,7 +79,7 @@ export function SchoolHome({ onNavigate }) {
         </div>
 
         {/* Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {cards.map((card) => (
             <button
               key={card.title}

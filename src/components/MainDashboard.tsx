@@ -76,7 +76,7 @@ export function MainDashboard({ onNavigate }: { onNavigate: (link: string) => vo
       caption: 'State-of-the-art healthcare facilities'
     },
     {
-      src: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?auto=format&fit=crop&w=400&q=80',
+      src: 'https://images.unsplash.com/photo-1502740479091-635887520276?auto=format&fit=crop&w=400&q=80',
       alt: 'School health screening',
       caption: 'School health programs and screenings'
     },
@@ -166,16 +166,18 @@ export function MainDashboard({ onNavigate }: { onNavigate: (link: string) => vo
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {photos.map((photo, index) => (
-            <div key={index} className="bg-gradient-to-br from-white to-gray-50 rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 transform cursor-pointer">
-              <div className="aspect-w-4 aspect-h-3">
-                <ImageWithFallback
-                  src={photo.src}
-                  alt={photo.alt}
-                  className="w-full h-48 object-cover"
-                />
-              </div>
-              <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50">
-                <p className="text-sm text-gray-600">{photo.caption}</p>
+            <div key={index} className="bg-gradient-to-br from-white to-gray-50 rounded-lg shadow-md border border-gray-200 overflow-hidden hover:shadow-xl hover:scale-105 active:scale-95 transition-all duration-300 transform cursor-pointer flex flex-col justify-between">
+              <div>
+                <div className="w-full h-40 overflow-hidden bg-gray-100 flex items-center justify-center">
+                  <ImageWithFallback
+                    src={photo.src}
+                    alt={photo.alt}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50">
+                  <p className="text-sm text-gray-600">{photo.caption}</p>
+                </div>
               </div>
             </div>
           ))}

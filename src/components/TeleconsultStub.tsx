@@ -5,9 +5,10 @@ import { useState } from 'react';
 
 interface TeleconsultStubProps {
   onNavigate: (page: PageId) => void;
+  formData?: any;
 }
 
-export function TeleconsultStub({ onNavigate }: TeleconsultStubProps) {
+export function TeleconsultStub({ onNavigate, formData }: TeleconsultStubProps) {
   const [message, setMessage] = useState('');
   const [isMuted, setIsMuted] = useState(false);
   const [isVideoOff, setIsVideoOff] = useState(false);

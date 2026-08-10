@@ -1,37 +1,47 @@
 import React, { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
+import { initializeDemoAccounts } from './utils/initDemoAccounts.js';
 import { MainDashboard } from './components/MainDashboard.jsx';
-import { SchoolHome } from './components/SchoolHome';
-import { StudentRegistration } from './components/StudentRegistration';
-import { ScreeningSchedule } from './components/ScreeningSchedule';
-import { ScreeningForm } from './components/ScreeningForm';
-import { ScreeningResults } from './components/ScreeningResults';
-import { SchoolReports } from './components/SchoolReports';
-import { PatientDashboard } from './components/PatientDashboard';
-import { BookAppointment } from './components/BookAppointment';
-import { BookingConfirmed } from './components/BookingConfirmed';
-import { PrescriptionList } from './components/PrescriptionList';
-import { EmergencyFinder } from './components/EmergencyFinder';
+import { SchoolHome } from './components/SchoolHome.jsx';
+import { StudentRegistration } from './components/StudentRegistration.jsx';
+import { ScreeningSchedule } from './components/ScreeningSchedule.jsx';
+import { ScreeningForm } from './components/ScreeningForm.jsx';
+import { ScreeningResults } from './components/ScreeningResults.jsx';
+import { SchoolReports } from './components/SchoolReports.jsx';
+import { PatientDashboard } from './components/PatientDashboard.jsx';
+import { BookAppointment } from './components/BookAppointment.tsx';
+import { BookingConfirmed } from './components/BookingConfirmed.jsx';
+import { PrescriptionList } from './components/PrescriptionList.jsx';
+import { EmergencyFinder } from './components/EmergencyFinder.jsx';
 import { NearbyHospitals } from './components/NearbyHospitals';
-import { DoctorAppointments } from './components/DoctorAppointments';
-import { ScreeningDetails } from './components/ScreeningDetails';
+import { DoctorAppointments } from './components/DoctorAppointments.jsx';
+import { ScreeningDetails } from './components/ScreeningDetails.jsx';
 import { PatientProfile } from './components/PatientProfile.jsx';
 import { TeleconsultStub } from './components/TeleconsultStub.jsx';
-import { BotsHub } from './components/BotsHub';
+import { BotsHub } from './components/BotsHub.jsx';
 import Login from './components/Login.jsx';
 import Signup from './components/Signup.jsx';
-import { AuthProvider } from './context/AuthContext.jsx';
-import { BotBMIDemo } from './components/BotBMIDemo';
-import { BotSymptomDemo } from './components/BotSymptomDemo';
-import { BotScreeningDemo } from './components/BotScreeningDemo';
+import { useAuth } from './context/AuthContext.jsx';
+import { BotBMIDemo } from './components/BotBMIDemo.jsx';
+import { BotSymptomDemo } from './components/BotSymptomDemo.jsx';
+import { BotScreeningDemo } from './components/BotScreeningDemo.jsx';
 import { ReferralBotModal } from './components/ReferralBotModal';
 import { AddDiagnosisModal } from './components/AddDiagnosisModal';
 import { AddPrescriptionModal } from './components/AddPrescriptionModal';
 import { PrescriptionSentConfirm } from './components/PrescriptionSentConfirm';
 import StudentList from './components/StudentList';
+import { HospitalDashboard } from './components/HospitalDashboard.jsx';
+import { StudentMedicalProfile } from './components/StudentMedicalProfile.jsx';
+import { VaccinationDashboard } from './components/VaccinationDashboard.jsx';
+import { VaccinationManagement } from './components/VaccinationManagement.jsx';
+import { IncidentReportForm } from './components/IncidentReportForm.jsx';
+import { IncidentTimeline } from './components/IncidentTimeline.jsx';
+import { HealthAnalytics } from './components/HealthAnalytics.jsx';
+import { HealthAssistantAI } from './components/HealthAssistantAI.jsx';
 
-export type PageId = 
+export type PageId =
   | 'home'
+  | 'hospital_dashboard'
   | 'school_home'
   | 'student_registration'
   | 'screening_schedule'
@@ -57,6 +67,13 @@ export type PageId =
   | 'add_prescription_modal'
   | 'prescription_sent_confirm'
   | 'student_list'
+  | 'student_medical_profile'
+  | 'vaccination_dashboard'
+  | 'vaccination_management'
+  | 'incident_report_form'
+  | 'incident_timeline'
+  | 'health_analytics'
+  | 'health_assistant_ai'
   | 'login'
   | 'signup';
 
@@ -64,14 +81,15 @@ export default function App() {
   // Helper function to validate page IDs
   const isValidPageId = (pageId: string): boolean => {
     const validPages: PageId[] = [
-      'home', 'school_home', 'student_registration', 'screening_schedule',
+      'home', 'hospital_dashboard', 'school_home', 'student_registration', 'screening_schedule',
       'screening_form', 'screening_results', 'school_reports', 'patient_dashboard',
       'book_appointment', 'booking_confirmed', 'prescription_list', 'emergency_finder',
       'nearby_hospitals', 'doctor_appointments', 'screening_details_ravi',
       'patient_profile', 'teleconsult_stub', 'bots_hub', 'bot_bmi_demo',
       'bot_symptom_demo', 'bot_screening_demo', 'referral_bot_modal',
       'add_diagnosis_modal', 'add_prescription_modal', 'prescription_sent_confirm',
-      'student_list', 'login', 'signup'
+      'student_list', 'student_medical_profile', 'vaccination_dashboard', 'vaccination_management',
+      'incident_report_form', 'incident_timeline', 'health_analytics', 'health_assistant_ai', 'login', 'signup'
     ];
     return validPages.includes(pageId as PageId);
   };
@@ -88,6 +106,44 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(getInitialPage);
   const [formData, setFormData] = useState({});
 
+  // auth and routing helpers must be declared before effects that use them
+  const auth: any = useAuth();
+
+  const pageRoleMap: Record<string, string> = React.useMemo(() => ({
+    school_home: 'admin',
+    student_registration: 'admin',
+    screening_schedule: 'admin',
+    screening_form: 'admin',
+    screening_results: 'admin',
+    school_reports: 'admin',
+    student_list: 'admin',
+    student_medical_profile: 'admin',
+    vaccination_dashboard: 'admin',
+    vaccination_management: 'admin',
+    patient_dashboard: 'patient',
+    book_appointment: 'patient',
+    booking_confirmed: 'patient',
+    prescription_list: 'patient',
+    patient_profile: 'patient',
+    emergency_finder: 'patient',
+    nearby_hospitals: 'patient',
+    doctor_appointments: 'doctor',
+    teleconsult_stub: 'doctor',
+    add_diagnosis_modal: 'doctor',
+    add_prescription_modal: 'doctor',
+    prescription_sent_confirm: 'doctor',
+    hospital_dashboard: 'hospital',
+    health_analytics: 'doctor',
+    health_assistant_ai: 'patient'
+  }), []);
+
+  const navigate = React.useCallback((pageId: PageId, data?: any) => {
+    if (data) {
+      setFormData(prev => ({ ...prev, ...data }));
+    }
+    setCurrentPage(pageId);
+  }, []);
+
   // Update URL hash when page changes
   useEffect(() => {
     if (currentPage !== 'home') {
@@ -100,7 +156,7 @@ export default function App() {
     }
   }, [currentPage]);
 
-  // Listen for hash changes (e.g., browser back/forward buttons)
+  // Listen for hash changes (use centralized navigate so auth checks run)
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash.slice(1);
@@ -115,17 +171,34 @@ export default function App() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const navigate = (pageId: PageId, data?: any) => {
-    if (data) {
-      setFormData({ ...formData, ...data });
+  // On initial load, guard direct URL hashes that require authentication
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    if (hash && isValidPageId(hash)) {
+      const requiredRole = pageRoleMap[hash];
+      if (requiredRole && !auth.isAuthenticated(requiredRole)) {
+        setFormData((f) => ({ ...f, role: requiredRole, returnTo: hash }));
+        setCurrentPage('login');
+      }
     }
-    setCurrentPage(pageId);
-  };
+  }, []);
+
+  // If auth changes (logout), ensure current page stays protected
+  const loggedRolesKey = JSON.stringify(auth.userRoles || {});
+  useEffect(() => {
+    const requiredRole = pageRoleMap[currentPage as string];
+    if (requiredRole && !auth.isAuthenticated(requiredRole)) {
+      setFormData((f) => ({ ...f, role: requiredRole, returnTo: currentPage }));
+      setCurrentPage('login');
+    }
+  }, [loggedRolesKey, currentPage]);
 
   const renderPage = () => {
     switch (currentPage) {
       case 'home':
         return <MainDashboard onNavigate={(link) => navigate(link as PageId)} />;
+      case 'hospital_dashboard':
+        return <HospitalDashboard onNavigate={navigate} />;
       case 'school_home':
         return <SchoolHome onNavigate={navigate} />;
       case 'student_registration':
@@ -180,16 +253,28 @@ export default function App() {
         return <PrescriptionSentConfirm onNavigate={navigate} />;
       case 'student_list':
         return <StudentList onNavigate={navigate} />;
+      case 'student_medical_profile':
+        return <StudentMedicalProfile onNavigate={navigate} formData={formData} />;
+      case 'vaccination_dashboard':
+        return <VaccinationDashboard onNavigate={navigate} />;
+      case 'vaccination_management':
+        return <VaccinationManagement onNavigate={navigate} />;
+      case 'incident_report_form':
+        return <IncidentReportForm onNavigate={navigate} />;
+      case 'incident_timeline':
+        return <IncidentTimeline onNavigate={navigate} />;
+      case 'health_analytics':
+        return <HealthAnalytics onNavigate={navigate} />;
+      case 'health_assistant_ai':
+        return <HealthAssistantAI onNavigate={navigate} />;
       default:
         return <MainDashboard onNavigate={(link) => navigate(link as PageId)} />;
     }
   };
 
   return (
-    <AuthProvider>
-      <div className="min-h-screen bg-gray-50">
-        {renderPage()}
-      </div>
-    </AuthProvider>
+    <div className="min-h-screen bg-gray-50">
+      {renderPage()}
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { PageHeader } from './PageHeader';
 import { PageId } from '../App';
-import { Bot, Activity, Building2, FileText, Pill } from 'lucide-react';
+import { Bot, Activity, Building2, FileText } from 'lucide-react';
 
 interface BotsHubProps {
   onNavigate: (page: PageId) => void;
@@ -37,16 +37,6 @@ export function BotsHub({ onNavigate }: BotsHubProps) {
       lightColor: 'bg-purple-50',
       textColor: 'text-purple-600',
       link: 'bot_screening_demo' as PageId
-    },
-    {
-      id: 'med_info',
-      title: 'Medication Info Bot',
-      desc: 'Explains common medications',
-      icon: Pill,
-      color: 'bg-pink-500',
-      lightColor: 'bg-pink-50',
-      textColor: 'text-pink-600',
-      link: 'bots_hub' as PageId
     }
   ];
 
@@ -54,7 +44,7 @@ export function BotsHub({ onNavigate }: BotsHubProps) {
     <div className="min-h-screen bg-gray-50">
       <PageHeader
         title="Bots Hub — Health AI Assistants"
-        subtitle="4 simulated AI bots for various health tasks (demo only)"
+        subtitle="3 simulated AI bots for various health tasks (demo only)"
         onBack={() => onNavigate('home')}
       />
       

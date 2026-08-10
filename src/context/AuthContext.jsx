@@ -28,6 +28,11 @@ export function AuthProvider({ children }) {
     });
   };
 
+  // clear all logged-in roles (convenience for demo)
+  const logoutAll = () => {
+    setUserRoles({});
+  };
+
   const signup = ({ role, username, password }) => {
     // simple client-side signup: store credentials per role
     const usersRaw = localStorage.getItem('demo_users') || '{}';
@@ -41,7 +46,7 @@ export function AuthProvider({ children }) {
 
   const isAuthenticated = (role) => !!userRoles[role] && userRoles[role].loggedIn;
 
-  const value = { userRoles, login, logout, signup, isAuthenticated };
+  const value = { userRoles, login, logout, logoutAll, signup, isAuthenticated };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

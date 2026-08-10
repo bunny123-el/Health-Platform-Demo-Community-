@@ -1,16 +1,40 @@
+import React, { useState, useEffect } from 'react';
 import { PageHeader } from './PageHeader';
 import { User, Calendar, FileText, Activity, TrendingUp, Video, Phone } from 'lucide-react';
 import PatientRecord from './PatientRecord';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export function PatientProfile({ onNavigate, formData }) {
-  // Get patient data from formData or use default
-  const patient = formData?.patient || formData?.appointment || {
-    name: formData?.patientName || 'Patient',
+  // Initial data from navigation
+  const initialData = formData?.patient || formData?.appointment || {
+    name: formData?.patientName || 'Student',
     age: formData?.patientAge || 'N/A',
     email: formData?.patientEmail || '',
     _id: formData?.patientId || formData?._id
   };
+
+  const [patient, setPatient] = useState(initialData);
+
+  // Fetch full patient details on mount
+  useEffect(() => {
+    async function fetchPatientDetails() {
+      if (!initialData._id) return;
+
+      try {
+        const response = await fetch(`http://localhost:3000/api/patients/${initialData._id}`);
+        if (response.ok) {
+          const fullData = await response.json();
+          // Merge with initial data (preserve any context specific stuff if needed)
+          setPatient(prev => ({ ...prev, ...fullData }));
+        }
+      } catch (err) {
+        console.error('Error fetching patient details:', err);
+      }
+    }
+
+    fetchPatientDetails();
+  }, [initialData._id]);
+
   const bmiHistory = [
     { month: 'Jan', bmi: 13.8 },
     { month: 'Mar', bmi: 14.2 },
@@ -23,17 +47,17 @@ export function PatientProfile({ onNavigate, formData }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <PageHeader
-        title="Patient / Student Profile"
-        subtitle="Comprehensive health record"
+        title="Student Health Record"
+        subtitle="Comprehensive institutional health history"
         onBack={() => onNavigate('doctor_appointments')}
       />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Column - Summary */}
           <div className="lg:col-span-1 space-y-6">
-            <PatientRecord />
-            
+            <PatientRecord patient={patient} />
+
             {/* Call Doctor Button */}
             <div className="bg-white rounded-lg shadow-sm border p-6">
               <h3 className="text-gray-900 mb-4 flex items-center">

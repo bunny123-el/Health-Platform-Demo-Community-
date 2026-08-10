@@ -11,15 +11,17 @@ interface Patient {
 }
 
 export function PatientRecord({
-  patient = {
-    name: 'Ravi Kumar',
-    id: 'STU-2023-001',
-    age: '8 years',
-    klass: '3',
-    blood: 'O+',
-    contact: '+91-9876543210'
-  }
-}: { patient?: Patient }) {
+  patient: initialPatient
+}: { patient?: any }) {
+  // Normalize patient data structure
+  const patient = {
+    name: initialPatient?.name || initialPatient?.patientName || 'Unknown Student',
+    id: initialPatient?.id || initialPatient?._id || initialPatient?.patientId || 'N/A',
+    age: initialPatient?.age || initialPatient?.patientAge || 'N/A',
+    klass: initialPatient?.grade || initialPatient?.klass || 'N/A',
+    blood: initialPatient?.bloodGroup || initialPatient?.blood || 'N/A',
+    contact: initialPatient?.phone || initialPatient?.patientPhone || initialPatient?.email || initialPatient?.patientEmail || 'N/A'
+  };
   return (
     <div className="bg-white rounded-2xl shadow-lg border p-6">
       <div className="flex items-center justify-between">
@@ -64,7 +66,7 @@ export function PatientRecord({
         </div>
         <div className="p-3 bg-gradient-to-br from-white to-gray-50 rounded-lg border">
           <p className="text-xs text-gray-500">Status</p>
-          <p className="text-sm font-medium text-green-600 flex items-center"><Heart className="w-4 h-4 mr-2 text-red-500"/> Stable</p>
+          <p className="text-sm font-medium text-green-600 flex items-center"><Heart className="w-4 h-4 mr-2 text-red-500" /> Stable</p>
         </div>
       </div>
 

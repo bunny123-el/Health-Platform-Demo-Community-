@@ -20,7 +20,7 @@ export function PatientDashboard({ onNavigate }) {
       textColor: 'text-green-600'
     },
     {
-      label: 'Patient Records',
+      label: 'Medical History',
       icon: Heart,
       link: 'patient_profile',
       color: 'bg-teal-500',
@@ -48,15 +48,15 @@ export function PatientDashboard({ onNavigate }) {
   return (
     <div className="min-h-screen bg-gray-50">
       <PageHeader
-        title="Patient Portal"
-        subtitle="Manage your health and appointments"
+        title="Student Wellness Portal"
+        subtitle="Manage your health, screenings & medical requests"
         onBack={() => onNavigate('home')}
       />
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Card */}
         <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-lg shadow-sm p-6 mb-6 text-white">
-          <h2 className="mb-1">Welcome back, Patient!</h2>
+          <h2 className="mb-1">Welcome back, Student!</h2>
           <p className="text-blue-100">Here's your health overview</p>
         </div>
 
